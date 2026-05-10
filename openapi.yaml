@@ -1,0 +1,342 @@
+openapi: 3.1.0
+info:
+  title: Todo App API
+  version: 1.0.0
+  description: >
+    REST API for the Todo App. This file is the single source of truth for
+    all request/response shapes. Frontend and backend both derive their types
+    from this spec.
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+tags:
+  - name: lists
+    description: Todo lists (collections of todos)
+  - name: todos
+    description: Individual todo items
+  - name: tags
+    description: Tags for categorizing todos (NOT YET IMPLEMENTED)
+
+paths:
+  /lists:
+    get:
+      summary: Get all todo lists
+      operationId: getLists
+      tags: [lists]
+      responses:
+        "200":
+          description: List of todo lists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TodoList"
+    post:
+      summary: Create a todo list
+      operationId: createList
+      tags: [lists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoListCreate"
+      responses:
+        "201":
+          description: Created list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoList"
+
+  /lists/{list_id}:
+    parameters:
+      - name: list_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get a todo list by ID
+      operationId: getList
+      tags: [lists]
+      responses:
+        "200":
+          description: The todo list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoList"
+        "404":
+          description: Not found
+    put:
+      summary: Update a todo list
+      operationId: updateList
+      tags: [lists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoListCreate"
+      responses:
+        "200":
+          description: Updated list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoList"
+        "404":
+          description: Not found
+    delete:
+      summary: Delete a todo list
+      operationId: deleteList
+      tags: [lists]
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /lists/{list_id}/todos:
+    parameters:
+      - name: list_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get todos in a list
+      operationId: getTodos
+      tags: [todos]
+      parameters:
+        - name: priority
+          in: query
+          schema:
+            $ref: "#/components/schemas/Priority"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/Status"
+        - name: due_before
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+    post:
+      summary: Create a todo
+      operationId: createTodo
+      tags: [todos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoCreate"
+      responses:
+        "201":
+          description: Created todo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+
+  /todos/{todo_id}:
+    parameters:
+      - name: todo_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get a todo by ID
+      operationId: getTodo
+      tags: [todos]
+      responses:
+        "200":
+          description: The todo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "404":
+          description: Not found
+    put:
+      summary: Update a todo
+      operationId: updateTodo
+      tags: [todos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoUpdate"
+      responses:
+        "200":
+          description: Updated todo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "404":
+          description: Not found
+    delete:
+      summary: Delete a todo
+      operationId: deleteTodo
+      tags: [todos]
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # TODO: implement tags endpoints
+  # The Tag schema is defined below. When implementing:
+  # POST /tags — create a tag
+  # GET /tags — list all tags
+  # POST /todos/{todo_id}/tags/{tag_id} — add tag to todo
+  # DELETE /todos/{todo_id}/tags/{tag_id} — remove tag from todo
+
+components:
+  schemas:
+    Priority:
+      type: string
+      enum: [low, medium, high]
+
+    Status:
+      type: string
+      enum: [pending, in_progress, done]
+
+    TodoList:
+      type: object
+      required: [id, name, created_at]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    TodoListCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+
+    Todo:
+      type: object
+      required: [id, list_id, title, status, priority, created_at]
+      properties:
+        id:
+          type: integer
+        list_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/Status"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+          description: Tags attached to this todo (feature not yet implemented — always empty)
+
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        priority:
+          $ref: "#/components/schemas/Priority"
+          default: medium
+        due_date:
+          type: string
+          format: date
+          nullable: true
+
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/Status"
+        priority:
+          $ref: "#/components/schemas/Priority"
+        due_date:
+          type: string
+          format: date
+          nullable: true
+
+    Tag:
+      type: object
+      required: [id, name, color]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          description: Hex color code e.g. "#3b82f6"
+          pattern: "^#[0-9a-fA-F]{6}$"
+
+    TagCreate:
+      type: object
+      required: [name, color]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"

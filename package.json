@@ -1,0 +1,12 @@
+{
+  "name": "todo-contracts",
+  "version": "1.0.0",
+  "description": "OpenAPI contract definitions for the Todo App",
+  "scripts": {
+    "generate-frontend": "openapi-ts --input openapi.yaml --output ../todo-frontend/src/api/generated --client axios",
+    "validate": "redocly lint openapi.yaml"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.46.0"
+  }
+}
