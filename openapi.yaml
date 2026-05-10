@@ -51,6 +51,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TodoList"
+        "400":
+          description: Validation error
 
   /lists/{list_id}:
     parameters:
@@ -89,6 +91,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TodoList"
+        "400":
+          description: Validation error
         "404":
           description: Not found
     delete:
@@ -152,6 +156,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Todo"
+        "400":
+          description: Validation error
 
   /todos/{todo_id}:
     parameters:
@@ -190,6 +196,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Todo"
+        "400":
+          description: Validation error
         "404":
           description: Not found
     delete:
@@ -228,8 +236,7 @@ components:
         name:
           type: string
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         created_at:
           type: string
           format: date-time
@@ -243,8 +250,7 @@ components:
           minLength: 1
           maxLength: 100
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
 
     Todo:
       type: object
@@ -257,16 +263,14 @@ components:
         title:
           type: string
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         status:
           $ref: "#/components/schemas/Status"
         priority:
           $ref: "#/components/schemas/Priority"
         due_date:
-          type: string
+          type: [string, "null"]
           format: date
-          nullable: true
         created_at:
           type: string
           format: date-time
@@ -285,34 +289,31 @@ components:
           minLength: 1
           maxLength: 200
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         priority:
-          $ref: "#/components/schemas/Priority"
+          allOf:
+            - $ref: "#/components/schemas/Priority"
           default: medium
         due_date:
-          type: string
+          type: [string, "null"]
           format: date
-          nullable: true
 
     TodoUpdate:
       type: object
       properties:
         title:
-          type: string
+          type: [string, "null"]
           minLength: 1
           maxLength: 200
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         status:
           $ref: "#/components/schemas/Status"
         priority:
           $ref: "#/components/schemas/Priority"
         due_date:
-          type: string
+          type: [string, "null"]
           format: date
-          nullable: true
 
     Tag:
       type: object
