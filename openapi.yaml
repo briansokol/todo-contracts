@@ -17,7 +17,7 @@ tags:
   - name: todos
     description: Individual todo items
   - name: tags
-    description: Tags for categorizing todos (NOT YET IMPLEMENTED)
+    description: Tags for categorizing todos
 
 paths:
   /lists:
@@ -210,12 +210,72 @@ paths:
         "404":
           description: Not found
 
-  # TODO: implement tags endpoints
-  # The Tag schema is defined below. When implementing:
-  # POST /tags — create a tag
-  # GET /tags — list all tags
-  # POST /todos/{todo_id}/tags/{tag_id} — add tag to todo
-  # DELETE /todos/{todo_id}/tags/{tag_id} — remove tag from todo
+  /tags:
+    get:
+      summary: Get all tags
+      operationId: getTags
+      tags: [tags]
+      responses:
+        "200":
+          description: List of all tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+    post:
+      summary: Create a tag
+      operationId: createTag
+      tags: [tags]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagCreate"
+      responses:
+        "201":
+          description: Created tag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          description: Validation error
+        "409":
+          description: Tag name already exists
+
+  /todos/{todo_id}/tags/{tag_id}:
+    parameters:
+      - name: todo_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: tag_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      summary: Add a tag to a todo
+      operationId: addTagToTodo
+      tags: [tags]
+      responses:
+        "204":
+          description: Tag added
+        "404":
+          description: Todo or tag not found
+    delete:
+      summary: Remove a tag from a todo
+      operationId: removeTagFromTodo
+      tags: [tags]
+      responses:
+        "204":
+          description: Tag removed
+        "404":
+          description: Todo or tag not found
 
 components:
   schemas:
@@ -278,7 +338,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Tag"
-          description: Tags attached to this todo (feature not yet implemented — always empty)
+          description: Tags attached to this todo
 
     TodoCreate:
       type: object
